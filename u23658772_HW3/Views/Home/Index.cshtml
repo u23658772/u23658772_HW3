@@ -1,0 +1,392 @@
+﻿@model u23658772_HW3.Models.HomeViewModel
+
+@{
+    ViewBag.Title = "Home";
+}
+
+<div class="container-fluid mt-4">
+
+    <h1 class="mb-4">BikeStores Management System</h1>
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h4>Filter Products</h4>
+        </div>
+        <div class="card-body">
+            @using (Html.BeginForm("Index", "Home", FormMethod.Get, new { @class = "d-flex align-items-end" }))
+            {
+                <div class="mb-3 me-3">
+                    <label for="brandId" class="form-label me-2">Brand:</label>
+                    @Html.DropDownList("brandId", new SelectList(Model.Brands, "brand_id", "brand_name", Model.SelectedBrandId), "-- All Brands --", new { @class = "form-select" })
+                </div>
+                <div class="mb-3 me-3">
+                    <label for="categoryId" class="form-label me-2">Category:</label>
+                    @Html.DropDownList("categoryId", new SelectList(Model.Categories, "category_id", "category_name", Model.SelectedCategoryId), "-- All Categories --", new { @class = "form-select" })
+                </div>
+                <button type="submit" class="btn btn-primary me-2 mb-3">Filter</button>
+                <a href="@Url.Action("Index", "Home")" class="btn btn-secondary mb-3">Clear</a>
+            }
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Staff</h4>
+            <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#createStaffModal">+ Create Staff</button>
+        </div>
+        <div class="card-body">
+            @if (Model.Staffs.Any())
+            {
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <button class="btn btn-outline-success" onclick="previousStaff()">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </button>
+                            <span class="badge bg-success fs-5">
+                                <span id="staffIndex">1</span> of @Model.Staffs.Count()
+                            </span>
+                            <button class="btn btn-outline-success" onclick="nextStaff()">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                for (int i = 0; i < Model.Staffs.Count(); i++)
+                {
+                    var staff = Model.Staffs.ElementAt(i);
+                    <div class="staff-card @(i == 0 ? "" : "d-none")" data-index="@i">
+                        <div class="card shadow">
+                            <div class="card-body">
+                                <h5 class="card-title">@staff.first_name @staff.last_name</h5>
+                                <hr />
+                                <p class="card-text">
+                                    <strong>ID:</strong> @staff.staff_id<br />
+                                    <strong>Email:</strong> @staff.email<br />
+                                    <strong>Phone:</strong> @staff.phone<br />
+                                    <strong>Store:</strong> @(staff.stores != null ? staff.stores.store_name : "-")<br />
+                                    <strong>Manager:</strong> @(staff.staffs2 != null ? staff.staffs2.first_name + " " + staff.staffs2.last_name : "None")<br />
+                                    <strong>Active:</strong>
+                                    <span class="badge @(staff.active == 1 ? "bg-success" : "bg-secondary")">
+                                        @(staff.active == 1 ? "Yes" : "No")
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">No staff members found.</div>
+            }
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Customers</h4>
+            <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#createCustomerModal">+ Create Customer</button>
+        </div>
+        <div class="card-body">
+            @if (Model.Customers.Any())
+            {
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <button class="btn btn-outline-warning" onclick="previousCustomer()">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </button>
+                            <span class="badge bg-warning text-dark fs-5">
+                                <span id="customerIndex">1</span> of @Model.Customers.Count()
+                            </span>
+                            <button class="btn btn-outline-warning" onclick="nextCustomer()">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                for (int i = 0; i < Model.Customers.Count(); i++)
+                {
+                    var customer = Model.Customers.ElementAt(i);
+                    <div class="customer-card @(i == 0 ? "" : "d-none")" data-index="@i">
+                        <div class="card shadow">
+                            <div class="card-body">
+                                <h5 class="card-title">@customer.first_name @customer.last_name</h5>
+                                <hr />
+                                <p class="card-text">
+                                    <strong>ID:</strong> @customer.customer_id<br />
+                                    <strong>Email:</strong> @customer.email<br />
+                                    <strong>Phone:</strong> @customer.phone<br />
+                                    <strong>Address:</strong><br />
+                                    @customer.street<br />
+                                    @customer.city, @customer.state @customer.zip_code
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">No customers found.</div>
+            }
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-danger text-white">
+            <h4>Products (Bicycles)</h4>
+        </div>
+        <div class="card-body">
+            @if (Model.Products.Any())
+            {
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <button class="btn btn-outline-danger" onclick="previousProduct()">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </button>
+                            <span class="badge bg-danger fs-5">
+                                <span id="productIndex">1</span> of @Model.Products.Count()
+                            </span>
+                            <button class="btn btn-outline-danger" onclick="nextProduct()">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                for (int i = 0; i < Model.Products.Count(); i++)
+                {
+                    var product = Model.Products.ElementAt(i);
+                    var imagePath = product.Image?.Replace(".jpg", ".jpeg");
+                    <div class="product-card @(i == 0 ? "" : "d-none")" data-index="@i">
+                        <div class="card shadow">
+                            @if (!string.IsNullOrEmpty(imagePath))
+                            {
+                                <img src="@Url.Content(imagePath)"
+                                     alt="@product.product_name"
+                                     class="img-fluid" />
+
+
+                            }
+                            else
+                            {
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
+                                    <span class="text-muted">No image available</span>
+                                </div>
+                            }
+                            <div class="card-body">
+                                <h5 class="card-title">@product.product_name</h5>
+                                <hr />
+                                <p class="card-text">
+                                    <strong>ID:</strong> @product.product_id<br />
+                                    <strong>Brand:</strong> @(product.brands != null ? product.brands.brand_name : "-")<br />
+                                    <strong>Category:</strong> @(product.categories != null ? product.categories.category_name : "-")<br />
+                                    <strong>Model Year:</strong> @product.model_year<br />
+                                    <strong>Price:</strong> <span class="badge bg-success fs-5">@product.list_price.ToString("C")</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">No products found.</div>
+            }
+        </div>
+    </div>
+
+    <div class="modal fade" id="createStaffModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Staff</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                @using (Html.BeginForm("CreateStaff", "Home", FormMethod.Post, new { @class = "needs-validation" }))
+                {
+                    
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">First Name</label>
+                    <input type="text" name="first_name" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" name="last_name" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phone</label>
+                    <input type="text" name="phone" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Store</label>
+                    <select name="store_id" class="form-select" required>
+                        <option value="">-- Select Store --</option>
+                        @foreach (var store in Model.Staffs.Select(s => s.stores).Distinct())
+                        {
+                            if (store != null)
+                            {
+                                <option value="@store.store_id">@store.store_name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Manager</label>
+                    <select name="manager_id" class="form-select">
+                        <option value="">-- Select Manager (optional) --</option>
+                        @foreach (var manager in Model.Staffs)
+                        {
+                            <option value="@manager.staff_id">@manager.first_name @manager.last_name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Active</label>
+                    <select name="active" class="form-select">
+                        <option value="1">Yes</option>
+                        <option value="0">No</option>
+                    </select>
+                </div>
+            </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Create Staff</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="createCustomerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                @using (Html.BeginForm("CreateCustomer", "Home", FormMethod.Post, new { @class = "needs-validation" }))
+                {
+                   
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" name="first_name" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" name="last_name" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" name="phone" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Street</label>
+                            <input type="text" name="street" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">City</label>
+                            <input type="text" name="city" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">State</label>
+                            <input type="text" name="state" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Zip Code</label>
+                            <input type="text" name="zip_code" minlength="5" maxlength="5" class="form-control" required />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Create Customer</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+   
+
+    
+    <script>
+
+        var currentStaffIndex = 0;
+        var totalStaff = $('.staff-card').length;
+
+        function showStaff(index) {
+            $('.staff-card').addClass('d-none');
+            $('.staff-card[data-index="' + index + '"]').removeClass('d-none');
+            $('#staffIndex').text(index + 1);
+        }
+
+        function nextStaff() {
+            currentStaffIndex = (currentStaffIndex + 1) % totalStaff;
+            showStaff(currentStaffIndex);
+        }
+
+        function previousStaff() {
+            currentStaffIndex = (currentStaffIndex - 1 + totalStaff) % totalStaff;
+            showStaff(currentStaffIndex);
+        }
+
+   
+        var currentCustomerIndex = 0;
+        var totalCustomers = $('.customer-card').length;
+
+        function showCustomer(index) {
+            $('.customer-card').addClass('d-none');
+            $('.customer-card[data-index="' + index + '"]').removeClass('d-none');
+            $('#customerIndex').text(index + 1);
+        }
+
+        function nextCustomer() {
+            currentCustomerIndex = (currentCustomerIndex + 1) % totalCustomers;
+            showCustomer(currentCustomerIndex);
+        }
+
+        function previousCustomer() {
+            currentCustomerIndex = (currentCustomerIndex - 1 + totalCustomers) % totalCustomers;
+            showCustomer(currentCustomerIndex);
+        }
+
+        
+        var currentProductIndex = 0;
+        var totalProducts = $('.product-card').length;
+
+        function showProduct(index) {
+            $('.product-card').addClass('d-none');
+            $('.product-card[data-index="' + index + '"]').removeClass('d-none');
+            $('#productIndex').text(index + 1);
+        }
+
+        function nextProduct() {
+            currentProductIndex = (currentProductIndex + 1) % totalProducts;
+            showProduct(currentProductIndex);
+        }
+
+        function previousProduct() {
+            currentProductIndex = (currentProductIndex - 1 + totalProducts) % totalProducts;
+            showProduct(currentProductIndex);
+        }   
+        
+    </script>
+}

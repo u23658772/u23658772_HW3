@@ -1,0 +1,597 @@
+﻿@model u23658772_HW3.Models.MaintainViewModel
+@{
+    ViewBag.Title = "Maintain Records";
+}
+
+<div class="container-fluid mt-4">
+    <h1 class="mb-4">Maintain Records</h1>
+
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h4>Manage Staff</h4>
+        </div>
+        <div class="card-body">
+            @if (Model.Staffs.Any())
+            {
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <button class="btn btn-outline-success" onclick="previousStaff()">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </button>
+                            <span class="badge bg-success fs-5">
+                                <span id="staffIndex">1</span> of @Model.Staffs.Count()
+                            </span>
+                            <button class="btn btn-outline-success" onclick="nextStaff()">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                for (int i = 0; i < Model.Staffs.Count(); i++)
+                {
+                    var staff = Model.Staffs.ElementAt(i);
+                    <div class="staff-card @(i == 0 ? "" : "d-none")" data-index="@i">
+                        <div class="card shadow">
+                            <div class="card-body">
+                                <h5 class="card-title">@staff.first_name @staff.last_name</h5>
+                                <hr />
+                                <p class="card-text">
+                                    <strong>ID:</strong> @staff.staff_id<br />
+                                    <strong>Email:</strong> @staff.email<br />
+                                    <strong>Phone:</strong> @staff.phone<br />
+                                    <strong>Store:</strong> @(staff.stores != null ? staff.stores.store_name : "-")<br />
+                                    <strong>Manager:</strong> @(staff.staffs2 != null ? staff.staffs2.first_name + " " + staff.staffs2.last_name : "None")<br />
+                                    <strong>Active:</strong>
+                                    <span class="badge @(staff.active == 1 ? "bg-success" : "bg-secondary")">@(staff.active == 1 ? "Yes" : "No")</span>
+                                </p>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <button type="button"
+                                        class="btn btn-warning w-100 mb-2"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editStaffModal"
+                                        onclick="populateStaffEditForm(@staff.staff_id, '@staff.first_name', '@staff.last_name', '@staff.email', '@staff.phone', @staff.store_id, @staff.active, @(staff.manager_id ?? 0))">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button type="button"
+                                        class="btn btn-danger w-100"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteStaffModal"
+                                        onclick="populateStaffDeleteForm(@staff.staff_id, '@staff.first_name @staff.last_name')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">No staff members found.</div>
+            }
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h4>Manage Customers</h4>
+        </div>
+        <div class="card-body">
+            @if (Model.Customers.Any())
+            {
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <button class="btn btn-outline-info" onclick="previousCustomer()">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </button>
+                            <span class="badge bg-info text-dark fs-5">
+                                <span id="customerIndex">1</span> of @Model.Customers.Count()
+                            </span>
+                            <button class="btn btn-outline-info" onclick="nextCustomer()">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                for (int i = 0; i < Model.Customers.Count(); i++)
+                {
+                    var customer = Model.Customers.ElementAt(i);
+                    <div class="customer-card @(i == 0 ? "" : "d-none")" data-index="@i">
+                        <div class="card shadow">
+                            <div class="card-body">
+                                <h5 class="card-title">@customer.first_name @customer.last_name</h5>
+                                <hr />
+                                <p class="card-text">
+                                    <strong>ID:</strong> @customer.customer_id<br />
+                                    <strong>Email:</strong> @customer.email<br />
+                                    <strong>Phone:</strong> @customer.phone<br />
+                                    <strong>Address:</strong><br />
+                                    @customer.street<br />
+                                    @customer.city, @customer.state @customer.zip_code
+                                </p>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <button type="button"
+                                        class="btn btn-warning w-100 mb-2"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editCustomerModal"
+                                        onclick="populateCustomerEditForm(@customer.customer_id, '@customer.first_name', '@customer.last_name', '@customer.email', '@customer.phone', '@customer.street', '@customer.city', '@customer.state', '@customer.zip_code')">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button type="button"
+                                        class="btn btn-danger w-100"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteCustomerModal"
+                                        onclick="populateCustomerDeleteForm(@customer.customer_id, '@customer.first_name @customer.last_name')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">No customers found.</div>
+            }
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-danger text-white">
+            <h4>Manage Products</h4>
+        </div>
+        <div class="card-body">
+            @if (Model.Products.Any())
+            {
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <button class="btn btn-outline-danger" onclick="previousProduct()">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </button>
+                            <span class="badge bg-danger fs-5">
+                                <span id="productIndex">1</span> of @Model.Products.Count()
+                            </span>
+                            <button class="btn btn-outline-danger" onclick="nextProduct()">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                for (int i = 0; i < Model.Products.Count(); i++)
+                {
+                    var product = Model.Products.ElementAt(i);
+                    var imagePath = product.Image?.Replace(".jpg", ".jpeg");
+
+                    <div class="product-card @(i == 0 ? "" : "d-none")" data-index="@i">
+                        <div class="card shadow">
+                            @if (!string.IsNullOrEmpty(imagePath))
+                            {
+                                <img src="@Url.Content(imagePath)"
+                                     alt="@product.product_name"
+                                     class="img-fluid" />
+                            }
+                            else
+                            {
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
+                                    <span class="text-muted">No image available</span>
+                                </div>
+                            }
+                            <div class="card-body">
+                                <h5 class="card-title">@product.product_name</h5>
+                                <hr />
+                                <p class="card-text">
+                                    <strong>ID:</strong> @product.product_id<br />
+                                    <strong>Brand:</strong> @(product.brands?.brand_name ?? "-")<br />
+                                    <strong>Category:</strong> @(product.categories?.category_name ?? "-")<br />
+                                    <strong>Model Year:</strong> @product.model_year<br />
+                                    <strong>Price:</strong>
+                                    <span class="badge bg-success fs-5">
+                                        @product.list_price.ToString("C")
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <button type="button"
+                                        class="btn btn-warning w-100 mb-2"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editProductModal"
+                                        onclick="populateProductEditForm(@product.product_id, '@product.product_name', @product.brand_id, @product.category_id, @product.model_year, @product.list_price, '@Url.Content(product.Image)')">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-danger w-100"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteProductModal"
+                                        onclick="populateProductDeleteForm(@product.product_id, '@product.product_name')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">No products found.</div>
+            }
+        </div>
+    </div>
+
+    <div class="modal fade" id="editStaffModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Staff</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                @using (Html.BeginForm("EditStaff", "Maintain", FormMethod.Post))
+                {
+                   
+                    <div class="modal-body">
+                        <input type="hidden" id="edit_staff_id" name="staff_id" />
+                        <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" id="edit_staff_first_name" name="first_name" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" id="edit_staff_last_name" name="last_name" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="edit_staff_email" name="email" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" id="edit_staff_phone" name="phone" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Store</label>
+                            <select id="edit_customer_store_id" name="store_id" class="form-select"></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Active</label>
+                            <select id="edit_staff_active" name="active" class="form-select">
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Manager</label>
+                            <select id="edit_customer_manager_id" name="manager_id" class="form-select">
+                                <option value="">None</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteStaffModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                @using (Html.BeginForm("DeleteStaff", "Maintain", FormMethod.Post))
+                {
+                   
+                    <div class="modal-body">
+                        <p id="deleteStaffMessage"></p>
+                        <input type="hidden" id="delete_staff_id" name="id" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editCustomerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                @using (Html.BeginForm("EditCustomer", "Maintain", FormMethod.Post))
+                {
+                    
+                    <div class="modal-body">
+                        <input type="hidden" id="edit_customer_id" name="customer_id" />
+                        <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" id="edit_customer_first_name" name="first_name" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" id="edit_customer_last_name" name="last_name" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="edit_customer_email" name="email" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" id="edit_customer_phone" name="phone" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Street</label>
+                            <input type="text" id="edit_customer_street" name="street" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">City</label>
+                            <input type="text" id="edit_customer_city" name="city" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">State</label>
+                            <input type="text" id="edit_customer_state" name="state" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Zip Code</label>
+                            <input type="text" id="edit_customer_zip_code" name="zip_code" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteCustomerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                @using (Html.BeginForm("DeleteCustomer", "Maintain", FormMethod.Post))
+                {
+                    
+                    <div class="modal-body">
+                        <p id="deleteCustomerMessage"></p>
+                        <input type="hidden" id="delete_customer_id" name="id" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editProductModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                @using (Html.BeginForm("EditProduct", "Maintain", FormMethod.Post))
+                {
+                    
+            <div class="modal-body">
+                <input type="hidden" id="edit_product_id" name="product_id" />
+                <div class="mb-3">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" id="edit_product_name" name="product_name" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Brand</label>
+                    <select id="edit_product_brand_id" name="brand_id" class="form-select"></select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Category</label>
+                    <select id="edit_product_category_id" name="category_id" class="form-select"></select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Model Year</label>
+                    <input type="number" id="edit_product_model_year" name="model_year" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">List Price</label>
+                    <input type="number" step="0.01" id="edit_product_list_price" name="list_price" class="form-control" required />
+                </div>
+
+
+            </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteProductModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                @using (Html.BeginForm("DeleteProduct", "Maintain", FormMethod.Post))
+                {
+                   
+                    <div class="modal-body">
+                        <p id="deleteProductMessage"></p>
+                        <input type="hidden" id="delete_product_id" name="id" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        
+        var currentStaffIndex = 0;
+        var totalStaff = document.querySelectorAll('.staff-card').length;
+
+        function showStaff(index) {
+            document.querySelectorAll('.staff-card').forEach(c => c.classList.add('d-none'));
+            var card = document.querySelector('.staff-card[data-index="' + index + '"]');
+            if (card) card.classList.remove('d-none');
+            document.getElementById('staffIndex').innerText = index + 1;
+        }
+        function nextStaff() {
+            currentStaffIndex = (currentStaffIndex + 1) % totalStaff;
+            showStaff(currentStaffIndex);
+        }
+        function previousStaff() {
+            currentStaffIndex = (currentStaffIndex - 1 + totalStaff) % totalStaff;
+            showStaff(currentStaffIndex);
+        }
+
+        
+        var currentCustomerIndex = 0;
+        var totalCustomers = document.querySelectorAll('.customer-card').length;
+
+        function showCustomer(index) {
+            document.querySelectorAll('.customer-card').forEach(c => c.classList.add('d-none'));
+            var card = document.querySelector('.customer-card[data-index="' + index + '"]');
+            if (card) card.classList.remove('d-none');
+            document.getElementById('customerIndex').innerText = index + 1;
+        }
+        function nextCustomer() {
+            currentCustomerIndex = (currentCustomerIndex + 1) % totalCustomers;
+            showCustomer(currentCustomerIndex);
+        }
+        function previousCustomer() {
+            currentCustomerIndex = (currentCustomerIndex - 1 + totalCustomers) % totalCustomers;
+            showCustomer(currentCustomerIndex);
+        }
+
+        
+        var currentProductIndex = 0;
+        var totalProducts = document.querySelectorAll('.product-card').length;
+
+        function showProduct(index) {
+            document.querySelectorAll('.product-card').forEach(c => c.classList.add('d-none'));
+            var card = document.querySelector('.product-card[data-index="' + index + '"]');
+            if (card) card.classList.remove('d-none');
+            document.getElementById('productIndex').innerText = index + 1;
+        }
+        function nextProduct() {
+            currentProductIndex = (currentProductIndex + 1) % totalProducts;
+            showProduct(currentProductIndex);
+        }
+        function previousProduct() {
+            currentProductIndex = (currentProductIndex - 1 + totalProducts) % totalProducts;
+            showProduct(currentProductIndex);
+        }
+
+        
+        function populateStaffEditForm(id, firstName, lastName, email, phone, storeId, active, managerId) {
+            document.getElementById('edit_staff_id').value = id;
+            document.getElementById('edit_staff_first_name').value = firstName;
+            document.getElementById('edit_staff_last_name').value = lastName;
+            document.getElementById('edit_staff_email').value = email;
+            document.getElementById('edit_staff_phone').value = phone;
+            document.getElementById('edit_staff_store_id').value = storeId;
+            document.getElementById('edit_staff_active').value = active;
+            document.getElementById('edit_staff_manager_id').value = managerId;
+        }
+
+        function populateCustomerEditForm(id, firstName, lastName, email, phone, street, city, state, zipCode, storeId, managerId) {
+            document.getElementById('edit_customer_id').value = id;
+            document.getElementById('edit_customer_first_name').value = firstName;
+            document.getElementById('edit_customer_last_name').value = lastName;
+            document.getElementById('edit_customer_email').value = email;
+            document.getElementById('edit_customer_phone').value = phone;
+            document.getElementById('edit_customer_street').value = street;
+            document.getElementById('edit_customer_city').value = city;
+            document.getElementById('edit_customer_state').value = state;
+            document.getElementById('edit_customer_zip_code').value = zipCode;
+
+            document.getElementById('edit_customer_store_id').value = storeId;
+            document.getElementById('edit_customer_manager_id').value = managerId || '';
+        }
+
+        function populateProductEditForm(id, name, brandId, categoryId, modelYear, price) {
+            document.getElementById('edit_product_id').value = id;
+            document.getElementById('edit_product_name').value = name;
+            document.getElementById('edit_product_brand_id').value = brandId;
+            document.getElementById('edit_product_category_id').value = categoryId;
+            document.getElementById('edit_product_model_year').value = modelYear;
+            document.getElementById('edit_product_list_price').value = price;
+            document.getElementById('currentProductImage').src = imagePath || '/Images/no-image.png';
+        }
+
+       
+        function populateStaffDeleteForm(id, name) {
+            document.getElementById('deleteStaffMessage').innerText = 'Are you sure you want to delete staff member: ' + name + '?';
+            document.getElementById('delete_staff_id').value = id;
+        }
+        function populateCustomerDeleteForm(id, name) {
+            document.getElementById('deleteCustomerMessage').innerText = 'Are you sure you want to delete customer: ' + name + '?';
+            document.getElementById('delete_customer_id').value = id;
+        }
+        function populateProductDeleteForm(id, name) {
+            document.getElementById('deleteProductMessage').innerText = 'Are you sure you want to delete product: ' + name + '?';
+            document.getElementById('delete_product_id').value = id;
+        }
+
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            var storeSelect = document.getElementById('edit_customer_store_id');
+            @foreach(var store in Model.Stores)
+            {
+                <text>storeSelect.options.add(new Option('@store.store_name', '@store.store_id'));</text>
+            }
+
+           
+            var managerSelect = document.getElementById('edit_customer_manager_id');
+            @foreach(var staff in Model.Staffs)
+            {
+                <text>managerSelect.options.add(new Option('@staff.first_name @staff.last_name', '@staff.staff_id'));</text>
+            }
+
+            
+            var brandSelect = document.getElementById('edit_product_brand_id');
+            @foreach(var brand in Model.Brands)
+            {
+                <text>brandSelect.options.add(new Option('@brand.brand_name', '@brand.brand_id'));</text>
+            }
+
+           
+            var categorySelect = document.getElementById('edit_product_category_id');
+            @foreach(var cat in Model.Categories)
+            {
+                <text>categorySelect.options.add(new Option('@cat.category_name', '@cat.category_id'));</text>
+            }
+
+            
+            if (totalStaff > 0) showStaff(0);
+            if (totalCustomers > 0) showCustomer(0);
+            if (totalProducts > 0) showProduct(0);
+        });
+    </script>
+}

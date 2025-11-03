@@ -1,0 +1,186 @@
+﻿@model u23658772_HW3.Models.ReportViewModel
+@{
+    ViewBag.Title = "Reports";
+}
+
+<div class="container-fluid mt-4">
+
+    <h1 class="mb-4">Reports</h1>
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4 shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-chart-bar"></i> Generate Report</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Select a report type and generate it:</p>
+                    @using (Html.BeginForm("Generate", "Report", FormMethod.Post))
+                    {
+                        
+                        <div class="mb-3">
+                            <label for="reportType" class="form-label"><strong>Report Type:</strong></label>
+                            <select name="reportType" class="form-select" required>
+                                <option value="PopularProducts">Popular Products</option>
+                                <option value="CustomerPerformance">Customer Performance</option>
+                                <option value="StaffPerformance">Staff Performance Ranking</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-chart-line"></i> Generate
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-4 shadow">
+                <div class="card-header bg-success text-white"><h4><i class="fas fa-archive"></i> Archive</h4></div>
+                <div class="card-body">
+                    @if (Model.SavedReports != null && Model.SavedReports.Any())
+                    {
+                        <div class="list-group">
+                            @foreach (var file in Model.SavedReports)
+                            {
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>@file</span>
+                                    <div>
+                                        <a href="~/Reports/@file" class="btn btn-sm btn-info" download>Download</a>
+                                        @using (Html.BeginForm("DeleteReport", "Report", FormMethod.Post, new { style = "display:inline;" }))
+                                        {
+                                           
+                                            <input type="hidden" name="fileName" value="@file" />
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');">Delete</button>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">No saved reports available.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.ReportData != null)
+    {
+        <div class="card mb-4 shadow-lg">
+            <div class="card-header bg-info text-white">
+                <h3>@Model.ReportTitle</h3>
+                <p>@Model.Description</p>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <canvas id="reportChart" style="height:400px;"></canvas>
+                    </div>
+                </div>
+
+                <hr />
+                <div class="card bg-light p-3">
+                    <h5>Save This Report</h5>
+                    @using (Html.BeginForm("SaveReport", "Report", FormMethod.Post))
+                    {
+                        
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <input type="text" name="reportName" class="form-control" placeholder="Report Name" required />
+                            </div>
+                            <div class="col-md-6">
+                                <textarea name="description" class="form-control" placeholder="Description...">@Model.Description</textarea>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-success w-100">Save</button>
+                            </div>
+                        </div>
+                        <input type="hidden" id="reportContent" name="reportContent" />
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        @if (Model.ReportData != null)
+        {
+            <text>
+            
+            var reportData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.ReportData));
+            var labels = reportData.map(r => r.Key);
+            var values = reportData.map(r => r.Value);
+
+            var chartType = 'bar'; 
+            var chartLabel = 'Value';
+
+            @if (Model.ReportType == "CustomerPerformance")
+            {
+                <text>
+                chartType = 'pie'; 
+                chartLabel = 'Orders Count';
+                </text>
+            }
+            else if (Model.ReportType == "SalesFrequency")
+            {
+                <text>
+                chartType = 'line';
+                chartLabel = 'Daily Sales Count';
+                 </text>
+            }
+            else if (Model.ReportType == "StaffPerformance")
+            {
+                <text>
+                chartLabel = 'Orders Processed';
+                </text>
+            }
+
+
+            
+            var colors = labels.map((_, i) => 'hsla(' + (i*360/labels.length) + ',70%,60%,0.7)');
+            var borders = labels.map((_, i) => 'hsla(' + (i*360/labels.length) + ',70%,50%,1)');
+
+            
+            new Chart(document.getElementById('reportChart').getContext('2d'), {
+                type: chartType,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: chartLabel, 
+                        data: values,
+                        backgroundColor: chartType === 'line' ? 'rgba(54, 162, 235, 0.5)' : colors, 
+                        borderColor: 'rgb(54, 162, 235)', 
+                        borderWidth: 2,
+                        fill: chartType === 'line' ? true : false, 
+                        tension: chartType === 'line' ? 0.4 : 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: true }
+                    },
+                    scales: chartType === 'pie' ? {} : { 
+                        x: { type: 'category' }
+                    }
+                }
+
+            });
+
+            
+            var content = reportData.map((r,i)=> (i+1)+". "+r.Key+" | "+r.Value).join("\n");
+            document.getElementById('reportContent').value = content;
+            </text>
+        }
+    </script>
+}
